@@ -1,0 +1,39 @@
+version: '3.8'
+services:
+  dispatcher-service:
+    build:
+      context: ../../
+      dockerfile: backend/dispatcher-service/Dockerfile
+    ports:
+      - "3004:3000"
+    depends_on:
+      - saga-db
+      - dispatcher-redis
+    environment:
+      - DB_HOST=saga-db
+      - DB_PORT=5432
+      - DB_USER=saga_user
+      - DB_PASS=Saga@123
+      - DB_NAME=saga_db
+      - KAFKA_BROKERS=kafka:29092
+    networks:
+      - saga_network
+  saga-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: saga_user
+      POSTGRES_PASSWORD: Saga@123
+      POSTGRES_DB: saga_db
+    ports:
+      - "5004:5432"
+    networks:
+      - saga_network
+  dispatcher-redis:
+    image: redis:7-alpine
+    ports:
+      - "6379"
+    networks:
+      - saga_network
+networks:
+  saga_network:
+    external: true
